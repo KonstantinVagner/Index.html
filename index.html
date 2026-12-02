@@ -9,15 +9,20 @@
     html, body { height: 100%; background: #ffffff; color: #000000; }
     .app { display: flex; flex-direction: column; height: 100dvh; max-width: 680px; margin: 0 auto; background: #ffffff; border-left: 1px solid #e5e5e5; border-right: 1px solid #e5e5e5; }
     .header { padding: 12px 16px; border-bottom: 1px solid #000000; background: #ffffff; flex-shrink: 0; }
-    .header-top { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .brand-wrap { display: flex; align-items: center; gap: 8px; }
     .brand { font-weight: 800; font-size: 16px; letter-spacing: 0.5px; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #999999; display: inline-block; }
-    .dot.online { background: #000000; }
-    .gateway-badge { font-size: 11px; font-weight: 700; text-transform: uppercase; border: 1px solid #cccccc; padding: 3px 8px; color: #333333; letter-spacing: 0.3px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #000000; display: inline-block; }
+    .gateway-badge { font-size: 11px; font-weight: 700; text-transform: uppercase; border: 1px solid #cccccc; padding: 3px 8px; color: #333333; }
     .header-controls { display: flex; gap: 8px; align-items: center; }
-    select { background: #ffffff; border: 1px solid #000000; color: #000000; padding: 7px 10px; font-size: 13px; font-weight: 500; outline: none; border-radius: 0; flex: 1; max-width: 220px; }
-    .btn-clear { background: #ffffff; border: 1px solid #000000; color: #000000; padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .btn-clear:active { background: #000000; color: #ffffff; }
+    select { background: #ffffff; border: 1px solid #000000; color: #000000; padding: 7px 10px; font-size: 13px; font-weight: 500; outline: none; border-radius: 0; flex: 1; }
+    .btn-top { background: #ffffff; border: 1px solid #000000; color: #000000; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; text-transform: uppercase; }
+    .btn-top:active { background: #000000; color: #ffffff; }
+    .key-box { padding: 12px 16px; background: #f8f8f8; border-bottom: 1px solid #000000; font-size: 12px; }
+    .key-row { display: flex; gap: 6px; margin-top: 6px; }
+    .key-row input { flex: 1; border: 1px solid #000000; padding: 8px; font-size: 13px; outline: none; background: #ffffff; }
+    .key-hint { margin-top: 6px; color: #444444; line-height: 1.4; }
+    .key-hint a { color: #000000; font-weight: 700; }
     .chat-area { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; background: #ffffff; }
     .msg-group { display: flex; flex-direction: column; max-width: 88%; }
     .msg-group.user { align-self: flex-end; align-items: flex-end; }
@@ -33,11 +38,9 @@
     .btn-rm { background: #ffffff; border: 1px solid #000000; padding: 3px 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
     .footer { display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid #000000; background: #ffffff; align-items: center; flex-shrink: 0; position: relative; }
     .btn-plus { width: 42px; height: 42px; background: #ffffff; color: #000000; border: 1px solid #000000; font-size: 24px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
-    .btn-plus:active { background: #000000; color: #ffffff; }
     .attach-menu { position: absolute; bottom: 60px; left: 14px; background: #ffffff; border: 1px solid #000000; width: 210px; z-index: 30; display: flex; flex-direction: column; box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
     .attach-item { background: #ffffff; color: #000000; border: none; border-bottom: 1px solid #e0e0e0; padding: 12px; text-align: left; font-size: 13px; font-weight: 600; cursor: pointer; }
     .attach-item:last-child { border-bottom: none; }
-    .attach-item:active { background: #000000; color: #ffffff; }
     .msg-input { flex: 1; height: 42px; border: 1px solid #000000; background: #ffffff; color: #000000; padding: 0 12px; font-size: 15px; outline: none; border-radius: 0; }
     .btn-send { height: 42px; padding: 0 16px; background: #111111; color: #ffffff; border: 1px solid #111111; font-size: 13px; font-weight: 700; text-transform: uppercase; cursor: pointer; flex-shrink: 0; }
     .btn-send:disabled { background: #cccccc; border-color: #cccccc; color: #666666; }
@@ -48,24 +51,40 @@
   <div class="app">
     <header class="header">
       <div class="header-top">
-        <span class="brand">AI // B&amp;W</span>
-        <span id="status-dot" class="dot online"></span>
-        <span id="gateway-status" class="gateway-badge">ПУЛ: 10 ШЛЮЗОВ ГОТОВЫ</span>
+        <div class="brand-wrap">
+          <span class="brand">AI // B&amp;W</span>
+          <span id="status-dot" class="dot"></span>
+          <span id="gateway-status" class="gateway-badge">MISTRAL AI // ГОТОВ</span>
+        </div>
+        <button id="key-toggle" class="btn-top" type="button">KEY</button>
       </div>
       <div class="header-controls">
         <select id="mode-select">
-          <option value="auto">Мульти-шлюз (10 серверов)</option>
-          <option value="create">Генерация текста / кода</option>
-          <option value="solve">Решение задач / анализ</option>
+          <option value="mistral-small-latest">Mistral Small (Быстрый ИИ)</option>
+          <option value="mistral-large-latest">Mistral Large (Сложные задачи)</option>
+          <option value="codestral-latest">Codestral (Программирование)</option>
+          <option value="wiki">Без ключа (База знаний RU)</option>
         </select>
-        <button id="clear-btn" class="btn-clear" type="button">Очистить</button>
+        <button id="clear-btn" class="btn-top" type="button">Очистить</button>
       </div>
     </header>
+
+    <div id="key-panel" class="key-box">
+      <div><b>Бесплатный ключ Mistral AI (регистрация по email):</b></div>
+      <div class="key-row">
+        <input id="mistral-key" type="password" placeholder="Вставьте API-ключ Mistral..." />
+        <button id="save-key-btn" class="btn-top" style="background:#000;color:#fff;" type="button">OK</button>
+      </div>
+      <div class="key-hint">
+        1. Откройте <a href="https://mistral.ai" target="_blank">console.mistral.ai/api-keys</a> и войдите по почте.<br/>
+        2. Нажмите <b>Create new key</b>, скопируйте ключ и вставьте сюда (сохранится в памяти телефона).
+      </div>
+    </div>
 
     <main id="chat-area" class="chat-area">
       <div class="msg-group ai">
         <span class="msg-sender">AI</span>
-        <div class="bubble">Готов принять вашу задачу. Подключён пул из 10 независимых шлюзов (параллельный опрос самого быстрого узла) + резервное ядро. Задавайте любой вопрос или прикрепите фото через «+».</div>
+        <div class="bubble">Готов принять вашу задачу. Вставьте бесплатный ключ Mistral AI в поле выше один раз (или используйте кнопку «+» для фото с камеры и файлов).</div>
       </div>
     </main>
 
@@ -94,10 +113,13 @@
   </div>
 
   <script>
-    const statusDot = document.getElementById('status-dot');
     const gatewayStatus = document.getElementById('gateway-status');
     const modeSelect = document.getElementById('mode-select');
     const clearBtn = document.getElementById('clear-btn');
+    const keyToggle = document.getElementById('key-toggle');
+    const keyPanel = document.getElementById('key-panel');
+    const mistralKeyInput = document.getElementById('mistral-key');
+    const saveKeyBtn = document.getElementById('save-key-btn');
     const chatArea = document.getElementById('chat-area');
 
     const plusBtn = document.getElementById('plus-btn');
@@ -118,9 +140,30 @@
     const msgInput = document.getElementById('msg-input');
     const sendBtn = document.getElementById('send-btn');
 
-    let attachedImage = null;
+    let attachedImageBase64 = null;
     let attachedFile = null;
     let history = [];
+
+    function updateKeyState() {
+      const k = localStorage.getItem('ai_bw_mistral_key') || '';
+      if (k) {
+        mistralKeyInput.value = k;
+        keyPanel.classList.add('hidden');
+        gatewayStatus.textContent = 'MISTRAL AI // АКТИВЕН';
+      } else {
+        gatewayStatus.textContent = 'БЕЗ КЛЮЧА (ВВЕДИТЕ KEY)';
+      }
+    }
+    updateKeyState();
+
+    keyToggle.addEventListener('click', () => keyPanel.classList.toggle('hidden'));
+
+    saveKeyBtn.addEventListener('click', () => {
+      const val = mistralKeyInput.value.trim();
+      localStorage.setItem('ai_bw_mistral_key', val);
+      updateKeyState();
+      appendMessage('ai', val ? 'Ключ Mistral AI сохранён! Теперь бот отвечает на любые вопросы, пишет код и распознаёт фото с камеры.' : 'Ключ удалён.');
+    });
 
     function appendMessage(role, text, imgUrl = null) {
       const group = document.createElement('div');
@@ -146,7 +189,7 @@
     clearBtn.addEventListener('click', () => {
       history = [];
       chatArea.innerHTML = '';
-      appendMessage('ai', 'Чат очищен. Пул из 10 шлюзов готов к работе.');
+      appendMessage('ai', 'Чат очищен. Готов принять вашу задачу.');
     });
 
     plusBtn.addEventListener('click', (e) => {
@@ -166,7 +209,7 @@
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const max = 800;
+          const max = 900;
           let w = img.width, h = img.height;
           if (w > max || h > max) {
             if (w > h) { h = Math.round(h * max / w); w = max; }
@@ -175,9 +218,10 @@
           canvas.width = w;
           canvas.height = h;
           canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          attachedImage = canvas.toDataURL('image/jpeg', 0.75);
+
+          attachedImageBase64 = canvas.toDataURL('image/jpeg', 0.8);
           attachedFile = null;
-          previewImg.src = attachedImage;
+          previewImg.src = attachedImageBase64;
           previewImg.classList.remove('hidden');
           previewText.textContent = file.name || 'Фото с камеры';
           previewBar.classList.remove('hidden');
@@ -195,8 +239,8 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
-        attachedFile = { name: file.name, content: ev.target.result.slice(0, 12000) };
-        attachedImage = null;
+        attachedFile = { name: file.name, content: ev.target.result.slice(0, 15000) };
+        attachedImageBase64 = null;
         previewImg.classList.add('hidden');
         previewText.textContent = `Файл: ${file.name}`;
         previewBar.classList.remove('hidden');
@@ -205,7 +249,7 @@
     });
 
     function clearAttachment() {
-      attachedImage = null;
+      attachedImageBase64 = null;
       attachedFile = null;
       inCam.value = '';
       inGal.value = '';
@@ -214,157 +258,120 @@
     }
 
     removeAttach.addEventListener('click', clearAttachment);
-    async function fetchFast(url, options = {}, ms = 16000) {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), ms);
-      try {
-        const res = await fetch(url, { ...options, signal: ctrl.signal });
-        clearTimeout(timer);
-        return res;
-      } catch (e) {
-        clearTimeout(timer);
-        throw e;
-      }
-    }
+    // Запрос к официальному API Mistral AI
+    async function queryMistralAI(apiKey, userPrompt, imgBase64) {
+      // Если прикреплено фото с камеры — автоматически используем мультимодальную модель Pixtral
+      const selectedModel = imgBase64 ? 'pixtral-12b-2409' : modeSelect.value;
 
-    function validateReply(txt) {
-      if (!txt || typeof txt !== 'string') throw new Error('Empty');
-      const clean = txt.trim();
-      if (clean.length < 2) throw new Error('Too short');
-      if (clean.startsWith('<!DOCTYPE') || clean.startsWith('<html')) throw new Error('HTML error page');
-      return clean;
-    }
-
-    async function queryMultiGatewayPool(userPrompt, imgBase64) {
-      const mode = modeSelect.value;
-      let sys = 'Ты умный ИИ-помощник AI // B&W. Отвечай чётко, подробно, по существу и на русском языке.';
-      if (mode === 'create') sys = 'Ты генератор текстов, идей и кода. Создавай качественный, готовый результат на русском языке.';
-      if (mode === 'solve') sys = 'Ты эксперт по решению сложных задач. Дай пошаговый разбор и точный ответ на русском языке.';
-
-      const seed = Math.floor(Math.random() * 999999);
-      const userPayload = imgBase64
-        ? [{ type: 'text', text: userPrompt }, { type: 'image_url', image_url: { url: imgBase64 } }]
+      const userContent = imgBase64
+        ? [
+            { type: 'text', text: userPrompt },
+            { type: 'image_url', image_url: imgBase64 }
+          ]
         : userPrompt;
 
       const messages = [
-        { role: 'system', content: sys },
-        ...history.slice(-4),
-        { role: 'user', content: userPayload }
+        { role: 'system', content: 'Ты умный ИИ-помощник AI // B&W. Отвечай чётко, подробно, грамотно и на русском языке.' },
+        ...history.slice(-6),
+        { role: 'user', content: userContent }
       ];
 
-      const makePostOpenAI = (gwName, endpoint, modelName) => async () => {
-        const res = await fetchFast(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model: modelName, seed, messages })
-        }, 18000);
-        if (!res.ok) throw new Error(gwName);
-        const data = await res.json();
-        const reply = validateReply(data?.choices?.[0]?.message?.content);
-        return { gwName, reply };
-      };
+      const res = await fetch('https://mistral.ai', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${apiKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          model: selectedModel,
+          messages: messages,
+          temperature: 0.7
+        })
+      });
 
-      const makePostDirect = (gwName, endpoint, modelName) => async () => {
-        const res = await fetchFast(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model: modelName, seed, messages })
-        }, 18000);
-        if (!res.ok) throw new Error(gwName);
-        const reply = validateReply(await res.text());
-        return { gwName, reply };
-      };
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.message || data?.error?.message || `Ошибка Mistral API (код ${res.status})`);
+      }
 
-      const makeGetFast = (gwName, modelName) => async () => {
-        if (imgBase64) throw new Error('No image on GET');
-        const q = encodeURIComponent(userPrompt.slice(0, 1200));
-        const s = encodeURIComponent(sys);
-        const res = await fetchFast(`https://pollinations.ai{q}?system=${s}&model=${modelName}&seed=${seed}`, {}, 16000);
-        if (!res.ok) throw new Error(gwName);
-        const reply = validateReply(await res.text());
-        return { gwName, reply };
-      };
+      const reply = data?.choices?.[0]?.message?.content;
+      if (!reply) throw new Error('Пустой ответ от Mistral AI.');
+      return reply.trim();
+    }
 
-      const wave1 = [
-        makePostOpenAI('УЗЕЛ #1 (GPT-4O-MINI)', 'https://pollinations.ai', 'openai')(),
-        makePostOpenAI('УЗЕЛ #2 (GPT-4O)', 'https://pollinations.ai', 'openai-large')(),
-        makePostDirect('УЗЕЛ #3 (MISTRAL)', 'https://pollinations.ai', 'mistral')(),
-        makePostOpenAI('УЗЕЛ #4 (QWEN)', 'https://pollinations.ai', 'qwen-coder')(),
-        makeGetFast('УЗЕЛ #5 (FAST-GET)', 'openai')()
-      ];
-
-      try {
-        gatewayStatus.textContent = 'ОПРОС ВОЛНЫ #1 (5 ШЛЮЗОВ)...';
-        const winner1 = await Promise.any(wave1);
-        statusDot.classList.add('online');
-        gatewayStatus.textContent = `ОТВЕТИЛ: ${winner1.gwName}`;
-        return winner1.reply;
-      } catch (e) {}
-
-      const wave2 = [
-        makePostOpenAI('УЗЕЛ #6 (LLAMA-3.3)', 'https://pollinations.ai', 'llama')(),
-        makePostOpenAI('УЗЕЛ #7 (DEEPSEEK)', 'https://pollinations.ai', 'deepseek')(),
-        makePostOpenAI('УЗЕЛ #8 (SEARCH-GPT)', 'https://pollinations.ai', 'searchgpt')(),
-        makeGetFast('УЗЕЛ #9 (MISTRAL-GET)', 'mistral')(),
-        makeGetFast('УЗЕЛ #10 (LLAMA-GET)', 'llama')()
-      ];
-
-      try {
-        gatewayStatus.textContent = 'ОПРОС ВОЛНЫ #2 (РЕЗЕРВ 6-10)...';
-        const winner2 = await Promise.any(wave2);
-        statusDot.classList.add('online');
-        gatewayStatus.textContent = `ОТВЕТИЛ: ${winner2.gwName}`;
-        return winner2.reply;
-      } catch (e) {}
-
-      const mathExpr = userPrompt.replace(/=/g, '').trim();
+    // Резервный поиск без ключа (если ключ ещё не введён)
+    async function queryNoKeyFallback(userPrompt) {
+      const mathExpr = userPrompt.replace(/сколько будет|посчитай|реши|=|\?/gi, '').replace(/,/g, '.').trim();
       if (/^[0-9+\-*/().\s]+$/.test(mathExpr) && /[+\-*/]/.test(mathExpr)) {
         try {
           const val = Function('"use strict";return (' + mathExpr + ')')();
-          if (typeof val === 'number' && isFinite(val)) {
-            gatewayStatus.textContent = 'ЛОКАЛЬНЫЙ РЕЗЕРВ (ОФЛАЙН)';
-            return `Результат вычисления (локально): ${val}`;
-          }
-        } catch (err) {}
+          if (typeof val === 'number' && isFinite(val)) return `Ответ: ${val}`;
+        } catch (e) {}
       }
 
-      statusDot.classList.remove('online');
-      gatewayStatus.textContent = 'НЕТ ИНТЕРНЕТА НА УСТРОЙСТВЕ';
-      throw new Error('Ни один из 10 шлюзов не ответил. Проверьте, включён ли мобильный интернет или Wi-Fi на телефоне.');
+      const cleanQ = userPrompt
+        .replace(/^(что такое|кто такой|кто такая|расскажи про|объясни|найди|информация о|про)\s+/i, '')
+        .replace(/[?.,!]/g, '')
+        .trim();
+
+      if (cleanQ.length >= 2) {
+        const sRes = await fetch(`https://wikipedia.org{encodeURIComponent(cleanQ)}&limit=1&namespace=0&format=json&origin=*`);
+        if (sRes.ok) {
+          const sData = await sRes.json();
+          const title = sData?.[1]?.[0];
+          if (title) {
+            const sumRes = await fetch(`https://wikipedia.org{encodeURIComponent(title)}`);
+            if (sumRes.ok) {
+              const sumData = await sumRes.json();
+              if (sumData?.extract) return `${sumData.title}:\n\n${sumData.extract}`;
+            }
+          }
+        }
+      }
+
+      return 'Ключ Mistral AI не задан. Нажмите кнопку «KEY» вверху, вставьте бесплатный ключ с console.mistral.ai/api-keys и нажмите OK.';
     }
 
     async function handleSend() {
       const text = msgInput.value.trim();
-      if (!text && !attachedImage && !attachedFile) return;
+      if (!text && !attachedImageBase64 && !attachedFile) return;
 
-      const currentImg = attachedImage;
+      const currentImg = attachedImageBase64;
       const currentFile = attachedFile;
 
-      let displayUserText = text;
-      if (currentFile) {
-        displayUserText = `[Файл: ${currentFile.name}]\n${text}`.trim();
-      }
-
-      appendMessage('user', displayUserText || 'Фото с камеры', currentImg);
+      appendMessage('user', (currentFile ? `[Файл: ${currentFile.name}]\n${text}` : text) || 'Фото с камеры', currentImg);
       msgInput.value = '';
       clearAttachment();
 
       sendBtn.disabled = true;
-      const aiBubble = appendMessage('ai', 'Подключаюсь к пулу из 10 шлюзов...');
+      const aiBubble = appendMessage('ai', 'Обрабатываю запрос...');
 
       try {
-        let promptForAI = text || 'Изучи прикреплённый материал, подробно ответь или реши задачу.';
+        let promptForAI = text || 'Внимательно изучи прикреплённый материал и дай подробный ответ или решение.';
         if (currentFile) {
           promptForAI += `\n\n[СОДЕРЖИМОЕ ФАЙЛА ${currentFile.name}]:\n${currentFile.content}`;
         }
 
-        const reply = await queryMultiGatewayPool(promptForAI, currentImg);
-        aiBubble.textContent = reply;
+        const apiKey = (localStorage.getItem('ai_bw_mistral_key') || '').trim();
+        const useMistral = apiKey && modeSelect.value !== 'wiki';
 
-        history.push({ role: 'user', content: promptForAI });
-        history.push({ role: 'assistant', content: reply });
+        let reply = '';
+        if (useMistral) {
+          gatewayStatus.textContent = currentImg ? 'PIXTRAL VISION...' : 'MISTRAL AI...';
+          reply = await queryMistralAI(apiKey, promptForAI, currentImg);
+          gatewayStatus.textContent = 'MISTRAL AI // АКТИВЕН';
+        } else {
+          reply = await queryNoKeyFallback(promptForAI);
+        }
+
+        aiBubble.textContent = reply;
+        if (!currentImg) {
+          history.push({ role: 'user', content: promptForAI });
+          history.push({ role: 'assistant', content: reply });
+        }
       } catch (err) {
-        aiBubble.textContent = err.message;
+        aiBubble.textContent = 'Ошибка: ' + err.message;
+        updateKeyState();
       } finally {
         sendBtn.disabled = false;
         chatArea.scrollTop = chatArea.scrollHeight;
