@@ -4,147 +4,269 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI Worker</title>
-  <script src="https://puter.com"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; display: flex; justify-content: center; padding: 16px; min-height: 100vh; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Courier New", Courier, monospace, sans-serif; }
+    body { background: #000000; color: #ffffff; display: flex; justify-content: center; padding: 16px; min-height: 100vh; }
     .container { width: 100%; max-width: 680px; }
-    header { display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 16px 20px; border-radius: 14px; margin-bottom: 16px; }
-    h1 { font-size: 20px; font-weight: 700; color: #f8fafc; }
-    .status { font-size: 13px; padding: 5px 12px; border-radius: 20px; background: #334155; color: #94a3b8; font-weight: 500; }
-    .status.ok { background: #064e3b; color: #34d399; }
-    .status.err { background: #7f1d1d; color: #fca5a5; }
-    .card { background: #1e293b; border-radius: 14px; padding: 20px; margin-bottom: 16px; }
-    label { display: block; font-size: 14px; color: #94a3b8; margin-bottom: 6px; font-weight: 500; }
-    select, textarea { width: 100%; background: #0f172a; border: 1px solid #334155; border-radius: 10px; color: #f8fafc; padding: 12px; font-size: 15px; margin-bottom: 14px; outline: none; }
-    select:focus, textarea:focus { border-color: #3b82f6; }
-    textarea { height: 120px; resize: vertical; }
+    header { display: flex; justify-content: space-between; align-items: center; background: #0a0a0a; padding: 16px 20px; border: 1px solid #333333; margin-bottom: 16px; }
+    h1 { font-size: 20px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+    .badge { font-size: 12px; padding: 4px 10px; border: 1px solid #444444; background: #111111; color: #cccccc; }
+    .badge.ok { background: #ffffff; color: #000000; border-color: #ffffff; font-weight: 700; }
+    .badge.load { background: #222222; color: #ffffff; border-style: dashed; }
+    .card { background: #0a0a0a; padding: 20px; margin-bottom: 16px; border: 1px solid #333333; }
+    h2 { font-size: 16px; margin-bottom: 16px; color: #ffffff; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #222222; padding-bottom: 8px; }
+    label { display: block; font-size: 12px; color: #aaaaaa; margin-bottom: 6px; text-transform: uppercase; }
+    input, select, textarea { width: 100%; background: #000000; border: 1px solid #444444; color: #ffffff; padding: 12px; font-size: 14px; margin-bottom: 14px; outline: none; border-radius: 0; }
+    input:focus, select:focus, textarea:focus { border-color: #ffffff; }
+    textarea { height: 115px; resize: vertical; }
     .row { display: flex; gap: 10px; }
-    button { flex: 1; padding: 12px 16px; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.2s; }
-    .btn-primary { background: #3b82f6; color: #fff; }
-    .btn-primary:hover { background: #2563eb; }
-    .btn-primary:disabled { background: #475569; cursor: not-allowed; }
-    .btn-auth { background: #334155; color: #e2e8f0; flex: 0 0 auto; }
-    .btn-auth:hover { background: #475569; }
-    .job-meta { display: flex; justify-content: space-between; font-size: 13px; color: #94a3b8; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #334155; }
-    .output { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 14px; min-height: 130px; white-space: pre-wrap; line-height: 1.5; font-size: 15px; color: #e2e8f0; }
+    button { flex: 1; padding: 12px 16px; border: 1px solid #ffffff; font-size: 14px; font-weight: 700; cursor: pointer; text-transform: uppercase; transition: 0.15s; border-radius: 0; }
+    .btn-primary { background: #ffffff; color: #000000; }
+    .btn-primary:hover { background: #cccccc; border-color: #cccccc; }
+    .btn-primary:disabled { background: #222222; color: #666666; border-color: #333333; cursor: not-allowed; }
+    .btn-secondary { background: #000000; color: #ffffff; border-color: #666666; }
+    .btn-secondary:hover { border-color: #ffffff; background: #111111; }
+    .btn-danger { background: #000000; color: #ffffff; border-color: #555555; flex: 0 0 auto; padding: 6px 12px; font-size: 12px; }
+    .btn-danger:hover { background: #ffffff; color: #000000; }
+    .hidden { display: none !important; }
+    .progress-wrap { background: #000000; height: 10px; margin-bottom: 14px; border: 1px solid #555555; }
+    .progress-bar { background: #ffffff; height: 100%; width: 0%; transition: width 0.2s; }
+    .meta { display: flex; justify-content: space-between; font-size: 12px; color: #999999; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #222222; }
+    .output { background: #000000; border: 1px solid #333333; padding: 14px; min-height: 120px; white-space: pre-wrap; line-height: 1.5; font-size: 14px; color: #eeeeee; }
+    .error-msg { color: #ffffff; background: #1a1a1a; border-left: 3px solid #ffffff; padding: 8px 12px; font-size: 13px; margin-bottom: 14px; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <h1>AI Worker</h1>
-      <span id="status" class="status">Загрузка SDK...</span>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span id="ai-status" class="badge">ИИ: ОЖИДАНИЕ</span>
+        <button id="logout-btn" class="btn-danger hidden" type="button">Выйти</button>
+      </div>
     </header>
 
-    <div class="card">
-      <label for="job-type">Тип задачи (Job Type)</label>
-      <select id="job-type">
-        <option value="generate_text">generate_text — Генерация текста</option>
-        <option value="summarize">summarize — Краткое содержание (суммирование)</option>
-        <option value="translate">translate — Перевод на русский / английский</option>
-        <option value="classify">classify — Анализ и классификация текста</option>
-      </select>
+    <div id="auth-section" class="card">
+      <h2>Авторизация AI Worker</h2>
+      <div id="auth-error" class="error-msg hidden"></div>
 
-      <label for="tone">Тон ответа (Parameters)</label>
-      <select id="tone">
-        <option value="профессиональный">Профессиональный (professional)</option>
-        <option value="дружелюбный">Дружелюбный (friendly)</option>
-        <option value="краткий и строгий">Краткий и строгий (concise)</option>
-      </select>
+      <label for="username">Логин (Username)</label>
+      <input id="username" type="text" placeholder="Введите логин..." autocomplete="username" />
 
-      <label for="prompt">Входные данные (Input Prompt / Text)</label>
-      <textarea id="prompt" placeholder="Введите текст или запрос для AI Worker..."></textarea>
+      <label for="password">Пароль</label>
+      <input id="password" type="password" placeholder="Введите пароль..." autocomplete="current-password" />
 
       <div class="row">
-        <button id="auth-btn" class="btn-auth" type="button">Войти</button>
+        <button id="login-btn" class="btn-primary" type="button">Войти</button>
+        <button id="register-btn" class="btn-secondary" type="button">Регистрация</button>
+      </div>
+    </div>
+
+    <div id="app-section" class="hidden">
+      <div class="card">
+        <div class="meta">
+          <span id="user-info">WORKER: —</span>
+          <span id="token-info">JWT: —</span>
+        </div>
+
+        <div id="progress-container" class="hidden">
+          <div style="font-size:12px; color:#cccccc; margin-bottom:6px;" id="progress-text">ЗАГРУЗКА МОДЕЛИ...</div>
+          <div class="progress-wrap"><div id="progress-bar" class="progress-bar"></div></div>
+        </div>
+
+        <label for="job-type">Тип задачи (Job Type)</label>
+        <select id="job-type">
+          <option value="generate">generate_text — Генерация ответа</option>
+          <option value="summarize">summarize — Краткое резюме текста</option>
+          <option value="translate">translate — Перевод текста</option>
+        </select>
+
+        <label for="prompt">Входные данные (Prompt / Text)</label>
+        <textarea id="prompt" placeholder="Введите текст задачи..."></textarea>
+
         <button id="run-btn" class="btn-primary" type="button">Запустить задачу</button>
       </div>
-    </div>
 
-    <div class="card">
-      <div class="job-meta">
-        <span id="job-id">Job ID: —</span>
-        <span id="job-status">Status: idle</span>
+      <div class="card">
+        <div class="meta">
+          <span id="job-id">JOB ID: —</span>
+          <span id="job-status">STATUS: IDLE</span>
+        </div>
+        <div id="output" class="output">Система готова. Введите запрос и нажмите «Запустить задачу».</div>
       </div>
-      <div id="output" class="output">Результат выполнения задачи появится здесь...</div>
     </div>
   </div>
+  <script type="module">
+    import { pipeline, env } from 'https://jsdelivr.net';
 
-  <script>
-    const statusEl = document.getElementById('status');
+    env.allowLocalModels = false;
+
+    const authSection = document.getElementById('auth-section');
+    const appSection = document.getElementById('app-section');
+    const authError = document.getElementById('auth-error');
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const loginBtn = document.getElementById('login-btn');
+    const registerBtn = document.getElementById('register-btn');
+    const logoutBtn = document.getElementById('logout-btn');
+
+    const aiStatus = document.getElementById('ai-status');
+    const userInfo = document.getElementById('user-info');
+    const tokenInfo = document.getElementById('token-info');
+    const progressContainer = document.getElementById('progress-container');
+    const progressBar = document.getElementById('progress-bar');
+    const progressText = document.getElementById('progress-text');
+
     const jobTypeEl = document.getElementById('job-type');
-    const toneEl = document.getElementById('tone');
     const promptEl = document.getElementById('prompt');
-    const authBtn = document.getElementById('auth-btn');
     const runBtn = document.getElementById('run-btn');
     const jobIdEl = document.getElementById('job-id');
     const jobStatusEl = document.getElementById('job-status');
     const outputEl = document.getElementById('output');
 
-    function setSdkStatus(text, type = '') {
-      statusEl.textContent = text;
-      statusEl.className = 'status ' + type;
+    let generator = null;
+
+    function getUsers() {
+      return JSON.parse(localStorage.getItem('ai_worker_users') || '{}');
     }
 
-    window.addEventListener('load', () => {
-      if (typeof window.puter === 'undefined') {
-        setSdkStatus('Ошибка SDK', 'err');
-        outputEl.textContent = 'Не удалось загрузить Puter SDK. Включите VPN, проверьте интернет или отключите блокировщик рекламы.';
-        runBtn.disabled = true;
-        authBtn.disabled = true;
+    function saveUsers(users) {
+      localStorage.setItem('ai_worker_users', JSON.stringify(users));
+    }
+
+    function showAuthError(msg) {
+      authError.textContent = msg;
+      authError.classList.remove('hidden');
+    }
+
+    function generateToken(username) {
+      const header = btoa(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+      const payload = btoa(JSON.stringify({ sub: username, iat: Date.now() }));
+      return `${header}.${payload}.sig`;
+    }
+
+    function enterApp(session) {
+      authError.classList.add('hidden');
+      authSection.classList.add('hidden');
+      appSection.classList.remove('hidden');
+      logoutBtn.classList.remove('hidden');
+      userInfo.textContent = `WORKER: ${session.username.toUpperCase()}`;
+      tokenInfo.textContent = `JWT: ${session.token.slice(0, 16)}...`;
+    }
+
+    function checkSession() {
+      const session = JSON.parse(localStorage.getItem('ai_worker_session') || 'null');
+      if (session && session.username) {
+        enterApp(session);
+      }
+    }
+
+    registerBtn.addEventListener('click', () => {
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value.trim();
+      if (username.length < 3 || password.length < 4) {
+        showAuthError('ОШИБКА: Логин от 3 символов, пароль от 4 символов.');
         return;
       }
-      setSdkStatus('Worker готов', 'ok');
-    });
-
-    authBtn.addEventListener('click', async () => {
-      try {
-        await puter.auth.signIn();
-        setSdkStatus('Авторизован', 'ok');
-        outputEl.textContent = 'Авторизация успешна! Выберите тип задачи и нажмите «Запустить задачу».';
-      } catch (err) {
-        outputEl.textContent = 'Ошибка входа: ' + (err?.message || 'окно закрыто или заблокировано.');
+      const users = getUsers();
+      if (users[username]) {
+        showAuthError('ОШИБКА: Такой логин уже занят.');
+        return;
       }
+      users[username] = btoa(password);
+      saveUsers(users);
+
+      const session = { username, token: generateToken(username) };
+      localStorage.setItem('ai_worker_session', JSON.stringify(session));
+      enterApp(session);
     });
 
-    function buildWorkerPrompt(type, tone, text) {
-      const instructions = {
-        generate_text: `Выполни задачу генерации текста. Тон: ${tone}. Запрос:\n\n${text}`,
-        summarize: `Сделай краткое структурированное резюме следующего текста. Тон: ${tone}. Текст:\n\n${text}`,
-        translate: `Переведи следующий текст (если он на русском — на английский, если на другом языке — на русский). Тон: ${tone}. Текст:\n\n${text}`,
-        classify: `Проанализируй и классифицируй следующий текст (определи тему, тональность и ключевые сущности). Тон: ${tone}. Текст:\n\n${text}`
-      };
-      return instructions[type] || text;
+    loginBtn.addEventListener('click', () => {
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value.trim();
+      const users = getUsers();
+
+      if (!users[username] || users[username] !== btoa(password)) {
+        showAuthError('ОШИБКА: Неверный логин или пароль.');
+        return;
+      }
+      const session = { username, token: generateToken(username) };
+      localStorage.setItem('ai_worker_session', JSON.stringify(session));
+      enterApp(session);
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      localStorage.removeItem('ai_worker_session');
+      appSection.classList.add('hidden');
+      logoutBtn.classList.add('hidden');
+      authSection.classList.remove('hidden');
+      usernameInput.value = '';
+      passwordInput.value = '';
+    });
+
+    checkSession();
+
+    async function loadModel() {
+      if (generator) return generator;
+
+      aiStatus.textContent = 'ИИ: ЗАГРУЗКА';
+      aiStatus.className = 'badge load';
+      progressContainer.classList.remove('hidden');
+
+      generator = await pipeline('text2text-generation', 'Xenova/LaMini-Flan-T5-248M', {
+        progress_callback: (data) => {
+          if (data.status === 'progress') {
+            const pct = Math.round(data.progress || 0);
+            progressBar.style.width = pct + '%';
+            progressText.textContent = `ЗАГРУЗКА ВЕСОВ (${data.file}): ${pct}%`;
+          }
+        }
+      });
+
+      progressContainer.classList.add('hidden');
+      aiStatus.textContent = 'ИИ: ГОТОВ';
+      aiStatus.className = 'badge ok';
+      return generator;
     }
 
     runBtn.addEventListener('click', async () => {
       const text = promptEl.value.trim();
       if (!text) {
-        outputEl.textContent = 'Пожалуйста, введите входные данные для задачи.';
+        outputEl.textContent = 'ОШИБКА: Поле входных данных пустое.';
         return;
       }
 
-      const jobId = 'job_' + Math.random().toString(36).substring(2, 10);
       const type = jobTypeEl.value;
-      const tone = toneEl.value;
+      const jobId = 'JOB_' + Math.random().toString(36).substring(2, 10).toUpperCase();
 
       runBtn.disabled = true;
-      jobIdEl.textContent = `Job ID: ${jobId}`;
-      jobStatusEl.textContent = 'Status: processing...';
-      outputEl.textContent = 'AI Worker обрабатывает задачу...';
+      jobIdEl.textContent = `JOB ID: ${jobId}`;
+      jobStatusEl.textContent = 'STATUS: PROCESSING...';
+      outputEl.textContent = 'Выполнение задачи... (При первом запуске скачается нейросеть ~250 МБ)';
 
       try {
-        const finalPrompt = buildWorkerPrompt(type, tone, text);
-        const response = await puter.ai.chat(finalPrompt);
-        const result = response?.message?.content || (typeof response === 'string' ? response : JSON.stringify(response, null, 2));
+        const model = await loadModel();
 
-        jobStatusEl.textContent = 'Status: completed';
-        outputEl.textContent = result;
+        let promptText = text;
+        if (type === 'summarize') {
+          promptText = `Summarize the following text clearly:\n${text}`;
+        } else if (type === 'translate') {
+          promptText = `Translate to English:\n${text}`;
+        }
+
+        const result = await model(promptText, {
+          max_new_tokens: 200,
+          temperature: 0.7,
+          do_sample: true
+        });
+
+        jobStatusEl.textContent = 'STATUS: COMPLETED';
+        outputEl.textContent = result[0]?.generated_text || 'Пустой ответ.';
       } catch (err) {
         console.error(err);
-        jobStatusEl.textContent = 'Status: failed';
-        outputEl.textContent = 'Ошибка выполнения задачи: ' + (err?.message || JSON.stringify(err));
+        jobStatusEl.textContent = 'STATUS: FAILED';
+        aiStatus.textContent = 'ИИ: ОШИБКА';
+        outputEl.textContent = 'СБОЙ: ' + err.message;
       } finally {
         runBtn.disabled = false;
       }
