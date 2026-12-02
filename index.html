@@ -20,7 +20,7 @@
     .btn-top:active { background: #000000; color: #ffffff; }
     .key-box { padding: 12px 16px; background: #f8f8f8; border-bottom: 1px solid #000000; font-size: 12px; }
     .key-row { display: flex; gap: 6px; margin-top: 6px; }
-    .key-row input { flex: 1; border: 1px solid #000000; padding: 8px; font-size: 13px; outline: none; background: #ffffff; }
+    .key-row input { flex: 1; border: 1px solid #000000; padding: 8px; font-size: 13px; outline: none; background: #ffffff; color: #000000; font-family: monospace; }
     .key-hint { margin-top: 6px; color: #444444; line-height: 1.4; }
     .key-hint a { color: #000000; font-weight: 700; }
     .chat-area { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; background: #ffffff; }
@@ -70,9 +70,9 @@
     </header>
 
     <div id="key-panel" class="key-box">
-      <div><b>Бесплатный ключ Mistral AI (регистрация по email):</b></div>
+      <div><b>Ключ Mistral AI (отображается открыто):</b></div>
       <div class="key-row">
-        <input id="mistral-key" type="password" placeholder="Вставьте API-ключ Mistral..." />
+        <input id="mistral-key" type="text" placeholder="Вставьте API-ключ Mistral..." autocomplete="off" />
         <button id="save-key-btn" class="btn-top" style="background:#000;color:#fff;" type="button">OK</button>
       </div>
       <div class="key-hint">
@@ -260,8 +260,7 @@
     removeAttach.addEventListener('click', clearAttachment);
     // Запрос к официальному API Mistral AI
     async function queryMistralAI(apiKey, userPrompt, imgBase64) {
-      // Если прикреплено фото с камеры — автоматически используем мультимодальную модель Pixtral
-      const selectedModel = imgBase64 ? 'pixtral-12b-2409' : modeSelect.value;
+      const selectedModel = imgBase64 ? 'mistral-small-latest' : modeSelect.value;
 
       const userContent = imgBase64
         ? [
@@ -299,7 +298,7 @@
       return reply.trim();
     }
 
-    // Резервный поиск без ключа (если ключ ещё не введён)
+    // Резервный поиск без ключа
     async function queryNoKeyFallback(userPrompt) {
       const mathExpr = userPrompt.replace(/сколько будет|посчитай|реши|=|\?/gi, '').replace(/,/g, '.').trim();
       if (/^[0-9+\-*/().\s]+$/.test(mathExpr) && /[+\-*/]/.test(mathExpr)) {
@@ -357,7 +356,7 @@
 
         let reply = '';
         if (useMistral) {
-          gatewayStatus.textContent = currentImg ? 'PIXTRAL VISION...' : 'MISTRAL AI...';
+          gatewayStatus.textContent = currentImg ? 'MISTRAL VISION...' : 'MISTRAL AI...';
           reply = await queryMistralAI(apiKey, promptForAI, currentImg);
           gatewayStatus.textContent = 'MISTRAL AI // АКТИВЕН';
         } else {
