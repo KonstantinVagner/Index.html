@@ -3,104 +3,150 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Puter AI</title>
+  <title>AI Worker</title>
   <script src="https://puter.com"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 16px; }
-    .card { background: #1e293b; width: 100%; max-width: 600px; border-radius: 16px; padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px; }
-    h1 { font-size: 20px; font-weight: 600; }
-    .status { font-size: 13px; padding: 4px 10px; border-radius: 20px; background: #334155; color: #94a3b8; }
+    body { background: #0f172a; color: #f8fafc; display: flex; justify-content: center; padding: 16px; min-height: 100vh; }
+    .container { width: 100%; max-width: 680px; }
+    header { display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 16px 20px; border-radius: 14px; margin-bottom: 16px; }
+    h1 { font-size: 20px; font-weight: 700; color: #f8fafc; }
+    .status { font-size: 13px; padding: 5px 12px; border-radius: 20px; background: #334155; color: #94a3b8; font-weight: 500; }
     .status.ok { background: #064e3b; color: #34d399; }
     .status.err { background: #7f1d1d; color: #fca5a5; }
-    textarea { width: 100%; height: 110px; background: #0f172a; border: 1px solid #334155; border-radius: 10px; color: #f8fafc; padding: 12px; font-size: 15px; resize: vertical; margin-bottom: 12px; outline: none; }
-    textarea:focus { border-color: #3b82f6; }
-    .actions { display: flex; gap: 10px; margin-bottom: 16px; }
-    button { flex: 1; padding: 12px; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.2s; }
-    .btn-primary { background: #3b82f6; color: white; }
+    .card { background: #1e293b; border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+    label { display: block; font-size: 14px; color: #94a3b8; margin-bottom: 6px; font-weight: 500; }
+    select, textarea { width: 100%; background: #0f172a; border: 1px solid #334155; border-radius: 10px; color: #f8fafc; padding: 12px; font-size: 15px; margin-bottom: 14px; outline: none; }
+    select:focus, textarea:focus { border-color: #3b82f6; }
+    textarea { height: 120px; resize: vertical; }
+    .row { display: flex; gap: 10px; }
+    button { flex: 1; padding: 12px 16px; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .btn-primary { background: #3b82f6; color: #fff; }
     .btn-primary:hover { background: #2563eb; }
     .btn-primary:disabled { background: #475569; cursor: not-allowed; }
-    .btn-auth { background: #334155; color: #e2e8f0; flex: 0 0 auto; padding: 12px 16px; }
+    .btn-auth { background: #334155; color: #e2e8f0; flex: 0 0 auto; }
     .btn-auth:hover { background: #475569; }
-    .output { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 16px; min-height: 120px; white-space: pre-wrap; line-height: 1.5; font-size: 15px; color: #e2e8f0; }
+    .job-meta { display: flex; justify-content: space-between; font-size: 13px; color: #94a3b8; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #334155; }
+    .output { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 14px; min-height: 130px; white-space: pre-wrap; line-height: 1.5; font-size: 15px; color: #e2e8f0; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="header">
-      <h1>Puter AI Чат</h1>
+  <div class="container">
+    <header>
+      <h1>AI Worker</h1>
       <span id="status" class="status">Загрузка SDK...</span>
+    </header>
+
+    <div class="card">
+      <label for="job-type">Тип задачи (Job Type)</label>
+      <select id="job-type">
+        <option value="generate_text">generate_text — Генерация текста</option>
+        <option value="summarize">summarize — Краткое содержание (суммирование)</option>
+        <option value="translate">translate — Перевод на русский / английский</option>
+        <option value="classify">classify — Анализ и классификация текста</option>
+      </select>
+
+      <label for="tone">Тон ответа (Parameters)</label>
+      <select id="tone">
+        <option value="профессиональный">Профессиональный (professional)</option>
+        <option value="дружелюбный">Дружелюбный (friendly)</option>
+        <option value="краткий и строгий">Краткий и строгий (concise)</option>
+      </select>
+
+      <label for="prompt">Входные данные (Input Prompt / Text)</label>
+      <textarea id="prompt" placeholder="Введите текст или запрос для AI Worker..."></textarea>
+
+      <div class="row">
+        <button id="auth-btn" class="btn-auth" type="button">Войти</button>
+        <button id="run-btn" class="btn-primary" type="button">Запустить задачу</button>
+      </div>
     </div>
 
-    <textarea id="prompt" placeholder="Напишите ваш запрос здесь..."></textarea>
-
-    <div class="actions">
-      <button id="auth-btn" class="btn-auth" type="button">Войти в Puter</button>
-      <button id="send-btn" class="btn-primary" type="button">Отправить запрос</button>
+    <div class="card">
+      <div class="job-meta">
+        <span id="job-id">Job ID: —</span>
+        <span id="job-status">Status: idle</span>
+      </div>
+      <div id="output" class="output">Результат выполнения задачи появится здесь...</div>
     </div>
-
-    <div id="output" class="output">Здесь появится ответ...</div>
   </div>
 
   <script>
     const statusEl = document.getElementById('status');
+    const jobTypeEl = document.getElementById('job-type');
+    const toneEl = document.getElementById('tone');
     const promptEl = document.getElementById('prompt');
     const authBtn = document.getElementById('auth-btn');
-    const sendBtn = document.getElementById('send-btn');
+    const runBtn = document.getElementById('run-btn');
+    const jobIdEl = document.getElementById('job-id');
+    const jobStatusEl = document.getElementById('job-status');
     const outputEl = document.getElementById('output');
 
-    function setStatus(text, type = '') {
+    function setSdkStatus(text, type = '') {
       statusEl.textContent = text;
       statusEl.className = 'status ' + type;
     }
 
-    // Проверка загрузки SDK при открытии страницы
     window.addEventListener('load', () => {
       if (typeof window.puter === 'undefined') {
-        setStatus('Ошибка SDK', 'err');
-        outputEl.textContent = 'Не удалось загрузить Puter SDK. Проверьте интернет, отключите блокировщик рекламы или включите VPN.';
-        sendBtn.disabled = true;
+        setSdkStatus('Ошибка SDK', 'err');
+        outputEl.textContent = 'Не удалось загрузить Puter SDK. Включите VPN, проверьте интернет или отключите блокировщик рекламы.';
+        runBtn.disabled = true;
         authBtn.disabled = true;
         return;
       }
-      setStatus('SDK готов', 'ok');
+      setSdkStatus('Worker готов', 'ok');
     });
 
-    // Явный вход в аккаунт (защита от блокировки всплывающих окон)
     authBtn.addEventListener('click', async () => {
       try {
         await puter.auth.signIn();
-        setStatus('Авторизован', 'ok');
-        outputEl.textContent = 'Вы успешно вошли в Puter! Теперь можно отправлять запросы.';
+        setSdkStatus('Авторизован', 'ok');
+        outputEl.textContent = 'Авторизация успешна! Выберите тип задачи и нажмите «Запустить задачу».';
       } catch (err) {
-        outputEl.textContent = 'Ошибка авторизации: ' + (err?.message || 'окно входа было закрыто или заблокировано браузером.');
+        outputEl.textContent = 'Ошибка входа: ' + (err?.message || 'окно закрыто или заблокировано.');
       }
     });
 
-    // Отправка запроса в ИИ
-    sendBtn.addEventListener('click', async () => {
+    function buildWorkerPrompt(type, tone, text) {
+      const instructions = {
+        generate_text: `Выполни задачу генерации текста. Тон: ${tone}. Запрос:\n\n${text}`,
+        summarize: `Сделай краткое структурированное резюме следующего текста. Тон: ${tone}. Текст:\n\n${text}`,
+        translate: `Переведи следующий текст (если он на русском — на английский, если на другом языке — на русский). Тон: ${tone}. Текст:\n\n${text}`,
+        classify: `Проанализируй и классифицируй следующий текст (определи тему, тональность и ключевые сущности). Тон: ${tone}. Текст:\n\n${text}`
+      };
+      return instructions[type] || text;
+    }
+
+    runBtn.addEventListener('click', async () => {
       const text = promptEl.value.trim();
       if (!text) {
-        outputEl.textContent = 'Введите текст запроса перед отправкой.';
+        outputEl.textContent = 'Пожалуйста, введите входные данные для задачи.';
         return;
       }
 
-      sendBtn.disabled = true;
-      outputEl.textContent = 'Генерация ответа...';
+      const jobId = 'job_' + Math.random().toString(36).substring(2, 10);
+      const type = jobTypeEl.value;
+      const tone = toneEl.value;
+
+      runBtn.disabled = true;
+      jobIdEl.textContent = `Job ID: ${jobId}`;
+      jobStatusEl.textContent = 'Status: processing...';
+      outputEl.textContent = 'AI Worker обрабатывает задачу...';
 
       try {
-        // Если пользователь ещё не вошёл, SDK автоматически предложит войти
-        const response = await puter.ai.chat(text);
-        const reply = response?.message?.content || (typeof response === 'string' ? response : JSON.stringify(response, null, 2));
-        outputEl.textContent = reply;
-        setStatus('Готово', 'ok');
+        const finalPrompt = buildWorkerPrompt(type, tone, text);
+        const response = await puter.ai.chat(finalPrompt);
+        const result = response?.message?.content || (typeof response === 'string' ? response : JSON.stringify(response, null, 2));
+
+        jobStatusEl.textContent = 'Status: completed';
+        outputEl.textContent = result;
       } catch (err) {
         console.error(err);
-        setStatus('Ошибка', 'err');
-        outputEl.textContent = 'Произошла ошибка: ' + (err?.message || JSON.stringify(err));
+        jobStatusEl.textContent = 'Status: failed';
+        outputEl.textContent = 'Ошибка выполнения задачи: ' + (err?.message || JSON.stringify(err));
       } finally {
-        sendBtn.disabled = false;
+        runBtn.disabled = false;
       }
     });
   </script>
